@@ -4,20 +4,20 @@ Participants compared pairs of visualization images and explained why one looked
 
 ## Workflow and key results
 
-The source comments are in **PostquestionareAnalysisGPT5 / 0.postquestionare_all**. The mapping and vocabulary checkpoints are split between **PostquestionareAnalysisGPT5** and **ResultsStepByStep**. The latter also has a tab called **0.postquestionare_all**; it is a separate table used for image-level analysis.
+The main workflow uses one spreadsheet, **ResultsStepByStep**. Its **0.postquestionare_all** tab holds the paired comments, split comments, AI extractions, and researcher reviews. Other tabs hold the phrase mappings, taxonomy, image summaries, and dictionary.
 
 | Stage | What happens | Key result |
 | --- | --- | --- |
 | **1. Prepare comparisons and split comments by image** | Apply the study's exclusions. GPT-5 mini sees the paired comment and both images, labeled by which was judged more complex. It assigns observations to each image without assuming that “left” or “image 1” corresponds to the order in which the images are sent. | **685 of 698** nonempty comparison records were retained. Two lacked image names, leaving **683 eligible for splitting** in the saved snapshot. |
 | **2. Extract topics and supporting phrases** | A language model classifies the paired comment using seven coding topics and quotes supporting phrases from each image's split comment. It marks whether the participant says a feature increases (+) or decreases (-) complexity. | Each extracted phrase is linked to an image and a topic. A phrase can support more than one topic. |
 | **3. Review phrases in context** | Researchers check the wording, topic, image, and complexity direction against the original comment and add relevant wording the model missed. | Among **2,082** comparable reviewed phrase occurrences, **635 (30.5%)** kept AI-selected wording and **1,447 (69.5%)** used wording absent from the paired AI output. |
-| **4. Standardize the vocabulary** | Researchers bring different expressions of the same idea under a common label. The original wording remains linked to that label in **PostquestionareAnalysisGPT5 / 1.keyword.S&Y(AI+humanCuration)**. | Of **1,774** entries with labels, **350 (19.7%)** kept the AI suggestion and **1,424 (80.3%)** received a human replacement label. |
-| **5. Construct the sub-topics** | Starting from **ResultsStepByStep / 2.curatedPhrases**, researchers use synonym groups and renames to consolidate labels. Text similarity suggests matches for remaining rare phrases. Researchers define the sub-topics. | **404 topic–phrase entries** represent **399 distinct phrases**. Initial rules merged or renamed **333**; **21** went to similarity matching and **45** stayed unchanged at that point. The taxonomy has **19 sub-topics**. |
-| **6. Link the vocabulary to images and summarize it** | Link curated phrases and sub-topics back to images using **ResultsStepByStep / 1.phraseCuration**. Summarize the vocabulary across nine standard visualization types and group related word forms (such as “color” and “colored”) into stems. | Image-level results are aligned to the **520-image** reference in **ResultsStepByStep / 4.0.imageDataCompiled**. The reported combined dictionary has **689 stems**: **668** from comments and **21** from the literature. |
+| **4. Standardize the vocabulary** | Researchers bring different expressions of the same idea under a common label. The original wording remains linked to that label in **1.phraseCuration**. | Of **1,774** entries with labels, **350 (19.7%)** kept the AI suggestion and **1,424 (80.3%)** received a human replacement label. |
+| **5. Construct the sub-topics** | Starting from **2.curatedPhrases**, researchers use synonym groups and renames to consolidate labels. Text similarity suggests matches for remaining rare phrases. The taxonomy is recorded in **3.topicSubTopics**. | **404 topic–phrase entries** represent **399 distinct phrases**. Initial rules merged or renamed **333**; **21** went to similarity matching and **45** stayed unchanged at that point. The taxonomy has **19 sub-topics**. |
+| **6. Link the vocabulary to images and summarize it** | Link curated phrases and sub-topics back to images. Summarize the vocabulary across nine standard visualization types and group related word forms (such as “color” and “colored”) into stems. | Image-level results follow the **520-image** reference in **4.0.imageDataCompiled**. The combined **5.2 Dictionary** tab has **689 entries** (**688 distinct stem strings**): **668** entries from comments and **21** from the literature. |
 
-These are different counts: 685 counts comparisons, not participants; 683 counts comparisons with the inputs needed for splitting, not completed splits; and 520 is the size of the reference list, not the number of images with usable annotations. The complete historical dictionary inputs are not included in the repository, so the 689-stem total is reported rather than independently reconstructed.
+These are different counts: 685 counts comparisons, not participants; 683 counts comparisons with the inputs needed for splitting, not completed splits; and 520 is the size of the reference list, not the number of images with usable annotations. The dictionary totals come from the combined dictionary tab rather than a new reconstruction from the saved inputs.
 
-The [curation tally](./CURATION_TALLY.md) documents the saved records, the breakdown by topic, and the counting rules. A phrase or label that researchers kept still counts as AI-selected. The wording tally does not distinguish individual rewrites from additions or removals, and human review is not an estimate of agreement between coders. The vocabulary tells us what participants noticed, not what caused their complexity judgments.
+The [curation tally](./CURATION_TALLY.md) documents the saved records behind the review counts, the breakdown by topic, and the counting rules. A phrase or label that researchers kept still counts as AI-selected. The wording tally does not distinguish individual rewrites from additions or removals, and human review is not an estimate of agreement between coders. The vocabulary tells us what participants noticed, not what caused their complexity judgments.
 
 ## The seven topics and 19 sub-topics
 
@@ -49,14 +49,15 @@ The [comparison snapshot](https://github.com/mling216/vc_comment_processing/blob
 
 ### Spreadsheet checkpoints
 
-| Spreadsheet | Tab | Role |
-| --- | --- | --- |
-| PostquestionareAnalysisGPT5 | [0.postquestionare_all](https://docs.google.com/spreadsheets/d/1gfeYdT-RxLq9tvNpfv_P8AIKg2eSz6-8bSv5zUJsWEc/edit#gid=1103808983) | Source comparisons, split comments, extractions, and reviewed phrases |
-| PostquestionareAnalysisGPT5 | [1.keyword.S&Y(AI+humanCuration)](https://docs.google.com/spreadsheets/d/1gfeYdT-RxLq9tvNpfv_P8AIKg2eSz6-8bSv5zUJsWEc/edit#gid=1166121277) | AI suggestions and human-curated labels |
-| ResultsStepByStep | [0.postquestionare_all](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=1540814304) | Separate table with comparison, split-comment, and review fields for downstream image-level work |
-| ResultsStepByStep | [1.phraseCuration](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=1455332435) | Original-to-curated phrase mappings for image-level analysis |
-| ResultsStepByStep | [2.curatedPhrases](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=517808299) | Curated phrases and their image counts |
-| ResultsStepByStep | [4.0.imageDataCompiled](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=483858074) | Canonical image list used to align the phrase mappings |
+| ResultsStepByStep tab | Role |
+| --- | --- |
+| [0.postquestionare_all](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=1540814304) | Source comparisons, split comments, extractions, and reviewed phrases |
+| [1.phraseCuration](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=1455332435) | Original phrases, AI suggestions, and researcher-approved labels |
+| [2.curatedPhrases](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=517808299) | Curated phrases and their image counts |
+| [3.topicSubTopics](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=209240136) | Saved sub-topic definitions and phrases |
+| [4.0.imageDataCompiled](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=483858074) | Canonical image order, visualization types, and normalized complexity scores |
+| [4.2.imageSubTopicPivot](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=2078984146) | Saved image counts by sub-topic |
+| [5.2 Dictionary](https://docs.google.com/spreadsheets/d/1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k/edit#gid=1654996673) | Combined dictionary with entries from participant comments and the literature |
 
 ### Code and handoffs
 
@@ -64,4 +65,4 @@ The [comparison snapshot](https://github.com/mling216/vc_comment_processing/blob
 - **Review and group:** [Notebook 2](./notebooks/2_phrase_curation.ipynb) reads the human-reviewed spreadsheet fields and reconstructs the mappings. [Notebook 3](./notebooks/3_phrase_reduction.ipynb) exports the taxonomy, the phrase-tracking table, and the image-linked vocabulary. It matches remaining rare phrases using word overlap (TF-IDF and cosine similarity); check weak matches and unmapped phrases in the tracking table.
 - **Summarize:** [Notebook 4](./notebooks/4_image_compilation.ipynb) compiles image-level data. [Notebook 5](./notebooks/5_keyword_extraction.ipynb) extracts words, and [notebook 6](./notebooks/6_keyword_stems.ipynb) groups word forms using Snowball stemming.
 
-For Step 0 column names, metadata sources, and the files required to run the downstream notebooks, see the [technical README](./README.md). The [saved tables](./data_table) can be used in place of supported live worksheets. The notebooks write local files; they do not synchronize either spreadsheet.
+For column names, the optional broader score report, and the files required to run the downstream notebooks, see the [technical README](./README.md). The [saved tables](./data_table) can be used in place of supported live tabs but may not match their latest values. The notebooks write local files; they do not update the spreadsheet automatically.

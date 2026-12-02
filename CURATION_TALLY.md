@@ -8,7 +8,7 @@ The analysis materials are available in [VC Comment Processing](https://github.c
 
 **AI phrases or labels** are AI suggestions that researchers kept. **Human phrases or labels** are wording introduced during curation instead of, or in addition to, an AI suggestion. Both categories went through human review. The distinction is about what was carried forward, not which entries researchers reviewed. At Stage 3, “AI phrase” means wording the AI selected from a participant's comment, not wording written by AI.
 
-The counts use the saved tables and notebook definitions at repository revision [c7c3b70](https://github.com/mling216/vc_comment_processing/tree/c7c3b70d50b908bcab4b5b560b36022721cf8065), not the live spreadsheets.
+The counts use the saved tables and notebook definitions at repository revision [c7c3b70](https://github.com/mling216/vc_comment_processing/tree/c7c3b70d50b908bcab4b5b560b36022721cf8065), not the live spreadsheets. The current workflow uses ResultsStepByStep; the pinned tables remain unchanged.
 
 ## At a glance
 
@@ -22,7 +22,7 @@ The denominators are different: Stage 3 counts phrase occurrences within a recor
 
 ## Stage 3. Review extracted phrases
 
-In PostquestionareAnalysisGPT5 → 0.postquestionare_all, the saved review fields can be compared with the AI extraction for the same record and image side. An image side is the more-complex or less-complex image in one comparison, not a unique image. There are **869 comparable image sides**, covering 93.3% of the 931 with a saved AI extraction. The other 62 have a blank or malformed review field in the snapshot; that does not mean they were not reviewed.
+In the pinned comparison snapshot, the saved review fields can be compared with the AI extraction for the same record and image side. An image side is the more-complex or less-complex image in one comparison, not a unique image. There are **869 comparable image sides**, covering 93.3% of the 931 with a saved AI extraction. The other 62 have a blank or malformed review field in the snapshot; that does not mean they were not reviewed.
 
 ### Whose wording appears in the reviewed output?
 
@@ -42,7 +42,7 @@ Complexity direction is not tallied as a wording edit. Most entries in the saved
 
 ## Stage 4. Standardize the vocabulary
 
-The saved mapping table corresponding to PostquestionareAnalysisGPT5 → 1.keyword.S&Y(AI+humanCuration) pairs each original expression with an AI-curated label and a human-curated label.
+The pinned phrase-mapping snapshot pairs each original expression with an AI-curated label and a human-curated label.
 
 There are **1,777 original-phrase entries across the seven topics**, each with paired AI and human-curation fields. Because both labels refer to the same original expression, this stage gives a direct count of how many AI labels researchers carried forward versus replaced.
 
@@ -163,8 +163,8 @@ The calculations use the fixed repository files below. Spreadsheet names identif
 
 | Evidence | Fixed source |
 | --- | --- |
-| PostquestionareAnalysisGPT5 → 0.postquestionare_all: comparison records, extraction, and reviewed phrases | [Source comparison snapshot](https://github.com/mling216/vc_comment_processing/blob/c7c3b70d50b908bcab4b5b560b36022721cf8065/data_table/paired_comparison.csv) |
-| PostquestionareAnalysisGPT5 → 1.keyword.S&Y(AI+humanCuration): original, AI-curated, and human-curated expressions | [Phrase-mapping snapshot](https://github.com/mling216/vc_comment_processing/blob/c7c3b70d50b908bcab4b5b560b36022721cf8065/data_table/phrase_curation.csv) |
+| Historical comparison records, extraction, and reviewed phrases | [Source comparison snapshot](https://github.com/mling216/vc_comment_processing/blob/c7c3b70d50b908bcab4b5b560b36022721cf8065/data_table/paired_comparison.csv) |
+| Historical original, AI-curated, and human-curated expressions | [Phrase-mapping snapshot](https://github.com/mling216/vc_comment_processing/blob/c7c3b70d50b908bcab4b5b560b36022721cf8065/data_table/phrase_curation.csv) |
 | ResultsStepByStep → 2.curatedPhrases: reduction input and image-association counts | [Curated phrase snapshot](https://github.com/mling216/vc_comment_processing/blob/c7c3b70d50b908bcab4b5b560b36022721cf8065/data_table/curated_phrases.csv) |
 | Topic aliases, JSON-repair pathway, and manually supplied mapping values | [Phrase-curation notebook](https://github.com/mling216/vc_comment_processing/blob/c7c3b70d50b908bcab4b5b560b36022721cf8065/notebooks/2_phrase_curation.ipynb) |
 | Manual synonym groups, representative-selection rules, similarity matching, and taxonomy | [Phrase-reduction notebook](https://github.com/mling216/vc_comment_processing/blob/c7c3b70d50b908bcab4b5b560b36022721cf8065/notebooks/3_phrase_reduction.ipynb) |

@@ -18,26 +18,26 @@ os.makedirs(DATA_DIR, exist_ok=True)
 # ---------------------------------------------------------------------------
 # Where to read the input tables from
 #   "master" -> live Google Sheet (needs internet; always current)
-#   "local"  -> local CSV copies under data_table/ (offline, reproducible)
+#   "local"  -> historical CSVs under data_table/ where available; otherwise live
 # Override per-call with load_sheet(..., source="master"|"local").
 # ---------------------------------------------------------------------------
 DATA_SOURCE = os.environ.get("VC_DATA_SOURCE", "master")
 
-# ResultsStepByStep: current reduction workbook, not the initial comment source.
+# ResultsStepByStep: canonical workbook for the comment-to-dictionary pipeline.
 MASTER_SHEET_ID = "1cVCOfBjHmcvsyrn7U0CbXoBSksF4JDRqWYm-ZJPbL4k"
+PAIRED_GID = "1540814304"           # 0.postquestionare_all
+PHRASE_CURATION_GID = "1455332435"  # 1.phraseCuration
+CURATED_PHRASES_GID = "517808299"   # 2.curatedPhrases
+IMAGE_DATA_GID = "483858074"        # 4.0.imageDataCompiled
 
-# PostquestionareAnalysisGPT5 / 0.postquestionare_all: initial comment source.
-# ResultsStepByStep has a separate tab with this name (gid 1540814304).
-PAIRED_SHEET_ID = "1gfeYdT-RxLq9tvNpfv_P8AIKg2eSz6-8bSv5zUJsWEc"
-PAIRED_GID = "1103808983"
+VC_SCORE_SHEET_ID = "1N6nK03QiPAM6AELb9kC3beETnKmG6u23"
+VC_SCORE_GID = "67202923"          # Optional scores outside the canonical image list
 
-# Map a sheet gid -> local CSV filename (under data_table/) for offline reads.
-# Only tabs that have a shipped local copy need to appear here; everything else
-# falls back to the Google export URL automatically.
+# Schema-compatible study snapshots; historical values are preserved.
 LOCAL_SHEET_MAP = {
-    "1103808983": "paired_comparison.csv",   # PostquestionareAnalysisGPT5 / 0.postquestionare_all
-    "517808299":  "curated_phrases.csv",     # ResultsStepByStep / 2.curatedPhrases
-    "1166121277": "phrase_curation.csv",     # PostquestionareAnalysisGPT5 / 1.keyword.S&Y(AI+humanCuration)
+    (MASTER_SHEET_ID, PAIRED_GID): "paired_comparison.csv",
+    (MASTER_SHEET_ID, PHRASE_CURATION_GID): "phrase_curation.csv",
+    (MASTER_SHEET_ID, CURATED_PHRASES_GID): "curated_phrases.csv",
 }
 
 # ---------------------------------------------------------------------------
