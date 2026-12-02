@@ -1,18 +1,15 @@
 # VC Comment Processing
 
-Turns raw visual-complexity (VC) user comments into curated phrases, sub-topics,
-and a final keyword/stem dictionary. Conceptually, the workflow has three
-phases: LLM-assisted classification into seven topics and phrase extraction; expert curation,
-consolidation, reduction, and subtopic construction; and image-level mapping
-with dictionary and optional reporting outputs. The notebooks expose the operational steps and
-spreadsheet checkpoints for these phases.
+Turns participants' explanations of visual complexity (VC) into a vocabulary
+linked to visualization images. The notebooks split paired comments by image,
+extract evidence for seven coding topics, and organize researcher-reviewed
+phrases into sub-topics and word/stem tables.
 
-For a standalone, researcher-facing account, see
-[From Participant Comments to a Visual-Complexity Vocabulary](RESEARCH_WORKFLOW.md).
-The overview uses the same spreadsheet names, checkpoints, and reported counts
-as this execution guide.
+See the [research workflow](RESEARCH_WORKFLOW.md) for the method and key results
+and the [curation tally](CURATION_TALLY.md) for how researcher contributions were
+counted.
 
-![VC comment-processing pipeline with human review checkpoints and two downstream branches](docs/vc_comment_pipeline.svg)
+![VC workflow from splitting paired comments to image-linked vocabulary and word/stem tables](docs/vc_comment_pipeline.svg)
 
 ## Workbook, tab, and GID convention
 
@@ -59,15 +56,18 @@ those files back to Google Sheets.
 ```text
 CORE PATH
 
-0. Source study data
+0. Separate the paired comments by image: notebook 0 (skip if splits already exist)
    Read:  PostquestionareAnalysisGPT5 / 0.postquestionare_all (gid `1103808983`)
-   Apply ToRemove: 698 nonempty records -> 685 retained records.
-   Local: data_table/paired_comparison.csv
+          or data_table/paired_comparison.csv
+   Apply ToRemove: 698 nonempty records -> 685 retained records in the snapshot.
+   Skip comparisons with a missing comment or image name (two in the snapshot).
+   Write: data_processing/parsed_comments_results_gpt5mini.csv
+   Review and copy the split fields back by index to the input used by notebook 1.
       |
       v
 1. LLM extraction: notebook 1
-   Write local extraction files, then paste the generated extraction columns
-   back into 0.postquestionare_all, preserving the `index` row key.
+   Classify paired comments and extract phrases from the saved split fields.
+   Copy the generated extraction columns back to the source tab by index.
       |
       v
 2. HUMAN CURATION CHECKPOINT
@@ -127,9 +127,33 @@ from compiled per-image results, then 2.keyword.CountByVisTypes
 (gid `1160817631`) when needed.
 ```
 
+## Step 0: Split paired comments by image
+
+[`0_split_comments.ipynb`](notebooks/0_split_comments.ipynb) adapts the study's
+`ParseCommentsForEachImageGPT5.ipynb` Colab code and keeps its GPT-5 mini prompt.
+The model sees the paired comment and both images. Only run it when you need
+to generate split comments; notebook 1 reads the saved split fields.
+
+1. Read **PostquestionareAnalysisGPT5 / `0.postquestionare_all`** (gid `1103808983`):
+   `ToRemove` (A), `index` (B), `MoreComplexImageName` (C),
+   `LessComplexImageName` (D), and `commentCollected` (L). Local mode reads
+   `data_table/paired_comparison.csv` with the same headers.
+2. Set `RUN_SPLITTER = True` to generate
+   `data_processing/parsed_comments_results_gpt5mini.csv`. The notebook resumes
+   by `index`; use a fresh checkpoint if the inputs or prompt change. If an
+   interrupted write leaves an incomplete checkpoint, repair it before resuming.
+3. Review the split comments and join them by `index` to the input used by
+   notebook 1: the source worksheet in live mode or the comparison CSV in
+   local mode. The headers are `CommentCollectedOnMoreComplexFig` (M in the
+   source worksheet) and `CommentCollectedOnLessComplexFig` (W).
+4. If refreshing notebook 4's per-image comment input, copy the same fields
+   separately by `index` to **ResultsStepByStep / `0.postquestionare_all`**
+   (gid `1540814304`, columns O and S). Updating that tab alone does not feed
+   notebook 1. Match by header, not column letter or row position.
+
 ## Human curation checkpoints
 
-Human curation happens after the first notebook has produced or refreshed the AI
+Human curation happens after notebook 1 has produced or refreshed the AI
 extraction fields and before phrase reduction:
 
 1. In PostquestionareAnalysisGPT5 / `0.postquestionare_all` (gid `1103808983`), review the extracted phrases for
@@ -144,7 +168,9 @@ extraction fields and before phrase reduction:
 4. Refresh ResultsStepByStep / `2.curatedPhrases` (gid `517808299`) with the
    curated phrase table before running `3_phrase_reduction.ipynb`. For its
    per-image section, also refresh ResultsStepByStep / `1.phraseCuration`
-   (gid `1455332435`) with the intended reviewed mappings.
+   (gid `1455332435`) with the intended reviewed mappings. The original-phrase
+   header is the topic name followed by a line break and
+   `(CuratePhrasesMore/LessComplex)`; the bare topic name is also supported.
 5. During notebook 3, review manual synonym groups, the phrase shortlist, and
    the sub-topic taxonomy. Do not treat the TF-IDF suggestions as a substitute
    for expert review.
@@ -153,8 +179,8 @@ extraction fields and before phrase reduction:
 
 | Stage | Extract/read from | Manually write or paste back | Local artifact |
 | --- | --- | --- | --- |
-| Raw study data | PostquestionareAnalysisGPT5 / `0.postquestionare_all`, gid `1103808983` | None before notebook 1 | `data_table/paired_comparison.csv` |
-| AI phrase extraction | Source rows and comment columns in that source tab | AI extraction columns in the same tab, aligned by `index` | `data_processing/extracted_*.csv`, `CuratedPhrasesCombined.csv` |
+| Separate paired comments by image | PostquestionareAnalysisGPT5 / `0.postquestionare_all`, gid `1103808983`, or `data_table/paired_comparison.csv` | Review and merge both split fields as described in [Step 0](#step-0-split-paired-comments-by-image) | `data_processing/parsed_comments_results_gpt5mini.csv` |
+| AI phrase extraction | Paired comments and saved split fields in the source table | `ExtractedPhrasesMoreComplex` and `ExtractedPhrasesLessComplex`, aligned by `index` | `data_processing/extracted_topics.csv`, `ExtractedPhrasesMoreComplex.csv`, `ExtractedPhrasesLessComplex.csv` |
 | Human phrase review | `CuratePhrasesMoreComplex` and `CuratePhrasesLessComplex` in that source tab | Reviewed JSON phrase assignments in those same columns | `data_processing/term_mapping_regenerated.csv` |
 | Phrase mapping review | PostquestionareAnalysisGPT5 / `1.keyword.S&Y(AI+humanCuration)`, gid `1166121277` | `AIcurated` and `HumanCuration` values | `data_table/phrase_curation.csv` for the shipped local copy |
 | Reduction input | ResultsStepByStep / `2.curatedPhrases`, gid `517808299` | Refresh the curated phrase/count table | `data_table/curated_phrases.csv` for the shipped local copy |
@@ -194,7 +220,8 @@ contents are regenerated by the notebooks.
 
 | Quantity | Value |
 | --- | --- |
-| Comparison pairs (comments) | 698 nonempty rows (685 kept after `ToRemove`) |
+| Comparison records | 698 nonempty rows; 685 kept after `ToRemove` |
+| Comparisons eligible for Step 0 | 683 in the saved snapshot; two retained records lack image names |
 | Canonical image reference list | 520 |
 | VC topics / standard VisType categories | 7 / 9 |
 | Curated topic-phrase entries | 404 |
@@ -246,12 +273,16 @@ Here `"master"` means live Google Sheets, not that every table comes from
 ResultsStepByStep. `load_paired_comparison()` reads PostquestionareAnalysisGPT5.
 Local lookup is currently keyed by gid only, so a registered local snapshot
 does not verify its workbook ID; use the documented workbook/gid pairs.
+The live PostquestionareAnalysisGPT5 mapping tab uses bare topic names for
+original phrases; the local mapping snapshot uses the longer headers described
+above. Mapping notebooks accept either format.
 
 ## Notebook summary
 
 | # | Notebook | Purpose | Main outputs |
 | --- | --- | --- | --- |
-| 1 | `1_llm_extraction.ipynb` | Classify topics, extract phrases/effects, split sentiment, and aggregate keywords by image | `keyword_counts_by_vistype.csv`, `image_all_keywords_expanded.csv` |
+| 0 | [`0_split_comments.ipynb`](notebooks/0_split_comments.ipynb) | Use GPT-5 mini to split each paired comment into observations about each image. Set `RUN_SPLITTER = True` only when splits are needed. | `parsed_comments_results_gpt5mini.csv` |
+| 1 | `1_llm_extraction.ipynb` | Classify topics, extract phrases and complexity directions, and aggregate keywords by image | `extracted_topics.csv`, `ExtractedPhrasesMoreComplex.csv`, `ExtractedPhrasesLessComplex.csv`; optional image/VisType summaries |
 | 2 | `2_phrase_curation.ipynb` | Rebuild the phrase mapping from all reviewed source-tab phrases | `term_mapping_regenerated.csv`, `phrase_pivot_regenerated.csv` |
 | 3 | `3_phrase_reduction.ipynb` | Reduce the reviewed vocabulary into named sub-topics | `phrase_shortlist.csv`, `subtopic_taxonomy.csv`, `phrase_reduction_tracking.csv` |
 | 4 | `4_image_compilation.ipynb` | Downstream branch A: compile per-image phrases, sentiments, stems, sub-topics, and reporting tables | `image_compiled_phrases.csv`, `stem_dictionary.csv` |
@@ -266,8 +297,9 @@ data_loader.py       load_sheet() / load_paired_comparison()
 requirements.txt
 data_table/          local CSV copies of key Google Sheet tabs
 data_processing/     notebook outputs (Git-ignored)
-notebooks/           1..6 pipeline notebooks
+notebooks/           0..6 pipeline notebooks
 RESEARCH_WORKFLOW.md  standalone researcher-facing method and supplement
+CURATION_TALLY.md    AI and human contributions, counting rules, pinned evidence
 docs/                shared SVG pipeline diagram
 ```
 
@@ -279,10 +311,10 @@ python -m spacy download en_core_web_sm
 ```
 
 Run notebooks from the repository root, or use the portable setup cell included
-in each notebook. Notebook 1 calls the OpenAI API; set `OPENAI_API_KEY` in your
-environment before running the LLM cells. The spaCy model is required by
-notebooks 4-6. Internet access is required for live Google Sheet reads and
-OpenAI calls.
+in each notebook. Notebooks 0 and 1 call the OpenAI API; set `OPENAI_API_KEY` in
+your environment before running the LLM cells. The spaCy model is required by
+notebook 3's per-image section and notebooks 4-6. Internet access is required
+for live Google Sheet reads, notebook 0's image downloads, and OpenAI calls.
 
 ## Notes
 

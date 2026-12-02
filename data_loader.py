@@ -56,3 +56,11 @@ def load_paired_comparison(source: str | None = None) -> pd.DataFrame:
     modes: ``load_paired_comparison("master")`` vs ``load_paired_comparison("local")``.
     """
     return load_sheet(config.PAIRED_SHEET_ID, config.PAIRED_GID, source=source)
+
+
+def original_phrase_column(columns: pd.Index, topic: str) -> str:
+    """Resolve the original-phrase header used by the mapping sheets and snapshot."""
+    for header in (f"{topic}\n(CuratePhrasesMore/LessComplex)", topic):
+        if header in columns:
+            return header
+    raise KeyError(f"No original-phrase column for topic {topic!r}.")
